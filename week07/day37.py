@@ -1,0 +1,65 @@
+import streamlit as st
+
+st.set_page_config(
+    page_title="AI智能伴侣",
+    page_icon="🧊",
+    #布局
+    layout="wide",
+    #控制侧边栏状态
+    initial_sidebar_state="expanded",
+    menu_items={}
+)
+#大标题
+st.title("AI智能伴侣")
+#logo
+st.logo("D:/apex-lengends-logo-apex-lengends-icon-transparent-free-png.webp")
+
+system_prompt = "你是 Kimi，由 Moonshot AI 提供的人工智能助手，你更擅长中文和英文的对话。你会为用户提供安全，有帮助，准确的回答。同时，你会拒绝一切涉及恐怖主义，种族歧视，黄色暴力等问题的回答。Moonshot AI 为专有名词，不可翻译成其他语言。"
+import os
+
+from openai import OpenAI
+#创建AI大模型交互客户端对象
+client = OpenAI(
+    api_key=os.environ["MOONSHOT_API_KEY"],
+    base_url = "https://api.moonshot.cn/v1",
+)
+#输入框
+prompt = st.chat_input("请输入您的问题：", key="input")
+if prompt:
+    st.chat_message("user").write(prompt)
+    print("--------------->调用AI大模型，提示词:",prompt)
+    #调用ai大模型
+    completion = client.chat.completions.create(
+        model = "kimi-k2.8 Preview",
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": prompt}
+        ],
+        tools = [{
+            "type": "function",
+            "function": {
+                "name": "CodeRunner",
+                "description": "代码执行器，支持运行 python 和 javascript 代码",
+                "parameters": {
+                    "properties": {
+                        "language": {
+                            "type": "string",
+                            "enum": ["python", "javascript"]
+                        },
+                        "code": {
+                            "type": "string",
+                            "description": "代码写在这里"
+                        }
+                    },
+                "type": "object"
+                }
+            }
+        }]
+    )
+
+print("<-----------大模型返回的结果：",completion.choices[0].message.content)
+st,chat_message("assistant").write(completion.choices[0].message.content)
+
+
+
+

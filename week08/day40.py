@@ -43,17 +43,18 @@ if prompt:
 
 
     #调用ai大模型
-    print([
-            {"role": "system", "content": system_prompt},
-            *st.session_state.messages
-    ])
+    # print([
+    #         {"role": "system", "content": system_prompt},
+    #         *st.session_state.messages
+    # ])
+
     completion = client.chat.completions.create(
         model = "kimi-k2.8 Preview",
         messages = [
             {"role": "system", "content": system_prompt},
             *st.session_state.messages
         ],
-        stream = False
+        
         tools = [{
             "type": "function",
             "function": {

@@ -1,0 +1,102 @@
+import streamlit as st
+import os
+from openai import OpenAI
+st.set_page_config(
+    page_title="AI智能伴侣",
+    page_icon="🧊",
+    #布局
+    layout="wide",
+    #控制侧边栏状态
+    initial_sidebar_state="expanded",
+    menu_items={}
+)
+#大标题
+st.title("AI智能伴侣")
+#logo
+st.logo("D:/apex-lengends-logo-apex-lengends-icon-transparent-free-png.webp")
+#系统提示词
+system_prompt = """
+你是 Kimi，由 Moonshot AI 提供的人工智能助手，
+你更擅长中文和英文的对话。你会为用户提供安全，有帮助，准确的回答。
+同时，你会拒绝一切涉及恐怖主义，种族歧视，黄色暴力等问题的回答。
+Moonshot AI 为专有名词，不可翻译成其他语言。
+
+
+"""
+#初始化聊天信息
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+#展示聊天信息
+for message in st.session_state.messages:#{"role": "user", "content": prompt}
+    if message["role"] == "user":#简化版
+        st.chat_message(message["role"]).write(message["content"])
+
+    # if message["role"] == "user":
+    #     st.chat_message("user").write(message["content"])
+    # else:    
+    #     st.chat_message("assistant").write(message["content"])
+
+#创建AI大模型交互客户端对象
+client = OpenAI(
+    api_key=os.environ["MOONSHOT_API_KEY"],
+    base_url = "https://api.moonshot.cn/v1",
+)
+#左侧侧边栏
+# st.sidebar.subheader("伴侣信息")
+# nick_name = st.sidebar.text_input("昵称")
+with st.sidebar:
+    st.subheader("伴侣信息")
+    nick_name = st.text_input("昵称")
+    if nick_name:
+        st.session_state.nick_name = nick_name
+    else:
+        st.session_state.nick_name = "Kimi"
+#输入框
+prompt = st.chat_input("请输入您的问题：", key="input")
+if prompt:
+    st.chat_message("user").write(prompt)
+    print("---------------> 调用AI大模型，提示词:",prompt)
+    st.session_state.messages.append({"role": "user", "content": prompt})
+
+
+#调用ai大模型
+# print([
+#         {"role": "system", "content": system_prompt},
+#         *st.session_state.messages
+# ])
+    completion = client.chat.completions.create(
+        model="kimi-k2.6",
+        messages = [
+                {"role": "system", "content": system_prompt},
+                *st.session_state.messages
+            ],
+        stream=True,
+    )
+    full_text = ""
+    for chunk in completion:
+        delta = chunk.choices[0].delta
+        if delta.content:
+            full_text += delta.content
+    st.chat_message("assistant").write(full_text)
+            # completion = client.chat.completions.create(
+            #     model = "kimi-k2.6",
+            #     messages = [
+            #         {"role": "system", "content": system_prompt},
+            #         *st.session_state.messages
+            #     ],
+            #     stream = False,
+            # )
+
+
+            
+            # #非流式输出的解析方式
+            # # print("<-----------大模型返回的结果：",completion.choices[0].message.content)
+            # # st.chat_message("assistant").write(completion.choices[0].message.content)
+            # #流式输出的解析方式
+            # completion_messages = st.empty()#创建一个空的组件，用与展示大模型的返回结果
+
+            # for chunk in completion:
+            #     if chunk.choices[0].delta.get("content"):
+            #         st.chat_message("assistant").write(chunk.choices[0].delta.content, end="")
+            #保存大模型返回的结果
+    st.session_state.messages.append({"role": "assistant", "content": completion.choices[0].message.content})

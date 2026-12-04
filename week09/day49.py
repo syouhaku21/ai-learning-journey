@@ -13,6 +13,9 @@ st.set_page_config(
     menu_items={}
 )
 
+#生成会话标识函数
+def generate_session_name():
+    return datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
 #保存对话信息的函数
 def save_session():
@@ -57,7 +60,7 @@ if "nature" not in st.session_state:
 #会话标识
 if"current_session" not in st.session_state:
     #%Y-%m-%d_%H-%M-%S %Y- 年%m- 月%d -日_%H- 小时%M- 分钟%S- 秒钟
-    st.session_state.current_session = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    st.session_state.current_session = generate_session_name()
 
 #展示聊天信息
 for message in st.session_state.messages:#{"role": "user", "content": prompt}
@@ -86,6 +89,11 @@ with st.sidebar:
         #1.保存当前对话信息
         save_session()    
         #2.创建新的会话
+        if st.session_state.maessages:
+            st.session_state.messages = []
+            st.session_state.current_session = generate_session_name()
+            save_session()
+            st.rerun()#重新运行该脚本，刷新页面
     #伴侣信息
     st.subheader("伴侣信息")
     nick_name = st.text_input("昵称",placeholder="请输入昵称",value=st.session_state.nick_name,help="例如：Kimi，Lily，Tom")

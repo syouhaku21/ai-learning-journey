@@ -18,33 +18,45 @@ def generate_session_name():
     return datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
 #保存对话信息的函数
+SESSION_DIR = "response/sessions"
+
 def save_session():
-    if st.session_state.current_session:
+    """保存当前会话信息到 reponse/sessions/{id}.json"""
+    if not st.session_state.current_session:
+                return
+    os.makedirs(SESSION_DIR, exist_ok=True)
                 #构建新的对话对象
-                session_data = {
-                    "session_id": st.session_state.current_session,
-                    "messages": st.session_state.messages,
-                    "nick_name": st.session_state.nick_name,
-                    "nature": st.session_state.nature,
-                }
+    session_data = {
+        "session_id": st.session_state.current_session,
+        "messages": st.session_state.messages,
+        "nick_name": st.session_state.nick_name,
+        "nature": st.session_state.nature,
+    }
+     #保存会话数据     
+    path = os.path.join(SESSION_DIR, f"{st.session_state.current_session}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(session_data, f, ensure_ascii=False, indent=4)                
+                
                 #如果session_data不存在，则创建一个空的列表
-                if not os.path.exists("response/sessions.json"):
+    if not os.path.exists("response/sessions.json"):
                     os.makedirs("response/sessionns",exist_ok=True)
 
-                #保存会话数据
-                with open(f"sessions/{st.session_state.current_session}.json","w",encoding="utf-8") as f:
-                    json.dump(session_data,f,ensure_ascii=False,indent=4)
+          
+                
 #加载所有的会话列表信息
 def load_sessions():
+    """从 response/sessions 读取全部会话列表（按时间倒序）"""
     sessions = []
-    if os.path.exists("response/sessions.json"):
-        for file in os.listdir("response/sessions.json"):
-            if file.endswith(".json"):
-                with open(f"response/sessions.json/{file}","r",encoding="utf-8") as f:
-                    session_data = json.load(f)
-                    sessions.append(session_data)
-    return sorted(sessions,key=lambda x: x["session_id"], 
-    reverse=True)
+    if not os.path.exists(SESSION_DIR):
+        return sessions
+    for file in os.listdir(SESSION_DIR):
+        if file.endswith(".json"):
+            try:
+                with open(os.path.join(SESSION_DIR, file), "r", encoding="utf-8") as f:
+                    sessions.append(json.load(f))
+            except (json.JSONDecodeError, OSError) as e:
+                st.warning(f"跳过损坏的会话文件 {file}: {e}")
+    return sorted(sessions, key=lambda x: x["session_id"], reverse=True)
 
 
 #加载指定的会话列表信息

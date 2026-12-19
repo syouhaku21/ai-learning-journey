@@ -135,12 +135,18 @@ for message in st.session_state.messages:#{"role": "user", "content": prompt}
     else:    
         st.chat_message("assistant").write(message["content"])
 
-    
-#创建AI大模型交互客户端对象
-client = OpenAI(
-    api_key=os.environ["MOONSHOT_API_KEY"],
-    base_url = "https://api.moonshot.cn/v1",
-)
+
+api_key = os.environ.get("MOONSHOT_API_KEY")
+if not api_key:
+    st.error("未检测到 MOONSHOT_API_KEY 环境变量。请先执行：setx MOONSHOT_API_KEY \"你的key\"（Windows）或 export MOONSHOT_API_KEY=你的key（Mac/Linux），然后重启终端。")
+    st.stop()   # 直接停止渲染后续内容
+
+client = OpenAI(api_key=api_key, base_url="https://api.moonshot.cn/v1")    
+# #创建AI大模型交互客户端对象
+# client = OpenAI(
+#     api_key=os.environ["MOONSHOT_API_KEY"],
+#     base_url = "https://api.moonshot.cn/v1",
+# )
 #左侧侧边栏
 # st.sidebar.subheader("伴侣信息")
 # nick_name = st.sidebar.text_input("昵称")

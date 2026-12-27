@@ -23,3 +23,6 @@ with open('resources/仙逆人物志.html', 'r', encoding='utf-8') as file:
 
     p_list = document.xpath('//p[@class="xn"]/text()')
     print(p_list)
+
+    th_list = document.xpath('//table[@class="wikitable"]/thead/tr/*/text()')
+    print(th_list)
